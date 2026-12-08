@@ -161,6 +161,30 @@ def clean_dataframe(df):
 
 
 # ============================================================
+# PREPARE LABELS (COMPATIBILITY)
+# ============================================================
+
+def prepare_labels(df):
+    df = df.copy()
+    label_col = None
+    possible_labels = [
+        "Label", "label", "attack_cat", "Attack category", "Attack Category"
+    ]
+    for col in possible_labels:
+        if col in df.columns:
+            label_col = col
+            break
+    if label_col is not None:
+        df["label"] = df[label_col].apply(normalize_label)
+        if label_col != "label":
+            df = df.drop(columns=[label_col])
+    elif "label" not in df.columns:
+        df["label"] = "BENIGN"
+    return df
+
+
+
+# ============================================================
 # FEATURE PREPARATION
 # ============================================================
 
